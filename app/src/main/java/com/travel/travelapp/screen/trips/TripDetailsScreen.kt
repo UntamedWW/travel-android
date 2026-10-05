@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -64,7 +65,7 @@ fun TripDetailsScreen(
         state = uiState, 
         tabIndex = selectedTabIndex, 
         onTabClick = { index ->
-            selectedTabIndex = index 
+            selectedTabIndex = index
             viewModel.onTabSelected(index) 
         },
         onTogglePackingItem = { item -> 
@@ -91,6 +92,14 @@ fun TripDetailsContent(
 ) {
 
     var showExpenseDialog by remember { mutableStateOf(false) }
+    var showDocumentDialog by remember { mutableStateOf(false) }
+
+    if(showDocumentDialog){
+        AddDocumentDialog(
+            onDismiss = { showDocumentDialog = false },
+            onConfirm = onAddDocument
+        )
+    }
 
     if (showExpenseDialog) {
         AddExpenseDialog(
@@ -101,6 +110,7 @@ fun TripDetailsContent(
             }
         )
     }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -139,7 +149,7 @@ fun TripDetailsContent(
                         1 -> ItineraryContent(state.itineraryList)
                         2 -> ExpenseContent(
                             state.plannedBudget, state.expensesList, onAddExpense = { showExpenseDialog = true })
-                        3 -> DocumentsContent(state.documentsList, onAddDocument = {})
+                        3 -> DocumentsContent(state.documentsList, onAddDocumentClick = { showDocumentDialog = true })
                     }
                 }
             }
@@ -356,9 +366,17 @@ fun ExpenseContentPreview() {
 @Composable
 fun DocumentsContent(
     items: List<Document>,
-    onAddDocument: () -> Unit = {}
-) {
-    Text(text = "Документів: ${items.size}", modifier = Modifier.padding(16.dp))
+    onAddDocumentClick: () -> Unit = {}
+){
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddDocumentClick){
+                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add document")
+            }
+        }
+    ) { padding ->
+            Text(text = "Documents: ${items.size}", modifier = Modifier.padding(16.dp))
+    }
 }
 
 @Preview(showBackground = true)
@@ -427,4 +445,56 @@ fun AddExpenseDialog(
 @Composable
 fun AddExpenseDialogPreview(){
     AddExpenseDialog(onDismiss = {}, onConfirm = { _, _ ->})
+}
+
+@Composable
+fun AddDocumentDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (Document) -> Unit
+){
+    var name by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var number by remember { mutableStateOf("") }
+    var expirationDate by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add Document") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextField(value = name, onValueChange = { name = it }, label = { Text("Document Name") })
+                TextField(value = type, onValueChange = { type = it }, label = { Text("Document Type") })
+                TextField(value = url, onValueChange = { url = it }, label = { Text("Upload Document") })
+                TextField(value = number, onValueChange = { number = it }, label = { Text("Document Number") })
+                TextField(value = expirationDate, onValueChange = { expirationDate = it }, label = { Text("Document Expiration Date") })
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if(
+                    name.isNotBlank()
+                    && type.isNotBlank()
+                    && url.isNotBlank() && number.isNotBlank()
+                    && expirationDate.isNotBlank()
+                    ) {
+                    onConfirm(Document(0, name = name, type = type, url = url, number = number, expirationDate = expirationDate))
+                }
+            }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddDocumentDialogPreview(){
+    AddDocumentDialog(onDismiss = {}, onConfirm = {})
 }
