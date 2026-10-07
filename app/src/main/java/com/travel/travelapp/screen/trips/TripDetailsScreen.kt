@@ -21,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -38,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,7 +95,10 @@ fun TripDetailsContent(
     if(showDocumentDialog){
         AddDocumentDialog(
             onDismiss = { showDocumentDialog = false },
-            onConfirm = onAddDocument
+            onConfirm = { document ->
+                onAddDocument(document)
+                showDocumentDialog = false
+            }
         )
     }
 
@@ -294,7 +295,7 @@ fun ExpenseContent(
                         .fillMaxWidth()
                 ) {
                     val expensesSum = list.sumOf { it.amount }
-                    val remaining = budget - expensesSum;
+                    val remaining = budget - expensesSum
                     Column {
                         Text(text = "Budget:", style = MaterialTheme.typography.labelSmall)
                         Text(text = "%.2f".format(budget), style = MaterialTheme.typography.titleMedium)
@@ -375,7 +376,10 @@ fun DocumentsContent(
             }
         }
     ) { padding ->
-            Text(text = "Documents: ${items.size}", modifier = Modifier.padding(16.dp))
+            Text(
+                text = "Documents: ${items.size}",
+                modifier = Modifier.padding(padding).padding(16.dp)
+            )
     }
 }
 
@@ -425,7 +429,7 @@ fun AddExpenseDialog(
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(
+            TextButton(
                 onClick = {
                     val amount = amount
                     if (name.isNotBlank() && amount > 0) onConfirm(name, amount.toDouble())
@@ -434,7 +438,7 @@ fun AddExpenseDialog(
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss) {
                 Text("Cancel")
             }
         }
@@ -496,5 +500,5 @@ fun AddDocumentDialog(
 @Preview(showBackground = true)
 @Composable
 fun AddDocumentDialogPreview(){
-    AddDocumentDialog(onDismiss = {}, onConfirm = {})
+    AddDocumentDialog(onDismiss = {}, onConfirm = {_ -> })
 }
