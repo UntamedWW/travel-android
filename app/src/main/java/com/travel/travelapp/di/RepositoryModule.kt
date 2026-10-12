@@ -1,6 +1,7 @@
 package com.travel.travelapp.di
 
 import com.travel.travelapp.data.repository.*
+import com.travel.travelapp.data.repositorystub.TravelRepositoryStub
 import com.travel.travelapp.domain.repository.*
 import dagger.Binds
 import dagger.Module
