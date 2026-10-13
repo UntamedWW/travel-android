@@ -30,13 +30,44 @@ class TravelRepositoryStub @Inject constructor() : TravelRepository {
             Document(1L, "Passport", "Identification", "US12345678", null, "2030-05-15"),
             Document(2L, "Flight Ticket", "Boarding Pass", "FL-8921", "https://example.com/ticket", null),
             Document(3L, "Hotel Reservation", "Voucher", "RES-55412", null, "2026-12-01")
+        ),
+        2L to mutableListOf(
+            Document(2L, "Flight Ticket", "Boarding Pass", "FL-8921", "https://example.com/ticket", null),
+            Document(3L, "Hotel Reservation", "Voucher", "RES-55412", null, "2026-12-01")
+        ),
+        3L to mutableListOf(
+            Document(3L, "Hotel Reservation", "Voucher", "RES-55412", null, "2026-12-01")
+        ),
+        4L to mutableListOf(
+            Document(4L, "Flight Ticket", "Boarding Pass", "FL-8921", "https://example.com/ticket", null),
+            Document(5L, "Hotel Reservation", "Voucher", "RES-55412", null, "2026-12-01")
+        ),
+        5L to mutableListOf(
+            Document(6L, "Flight Ticket", "Boarding Pass", "FL-8921", "https://example.com/ticket", null),
+            Document(7L, "Hotel Reservation", "Voucher", "RES-55412", null, "2026-12-01")
         )
     )
     private val expensesByTripId = mutableMapOf<Long, MutableList<Expense>>(
         1L to mutableListOf(
             Expense(1L, 1L, "Flight Ticket Deposit", 75.00, LocalDate.parse("2026-10-15")),
             Expense(2L, 1L, "Museum Pass", 42.00, LocalDate.parse("2026-11-01"))
+        ),
+        2L to mutableListOf(
+            Expense(3L, 2L, "Flight Ticket Deposit", 120.00, LocalDate.parse("2026-02-" +
+                    "20")),
+            ),
+        3L to mutableListOf(
+            Expense(4L, 3L, "Flight Ticket Deposit", 100.00, LocalDate.parse("2027-02-01")),
+            Expense(5L, 3L, "Hotel Reservation", 150.00, LocalDate.parse("2027-02-05"))
+        ),
+        4L to mutableListOf(
+            Expense(6L, 4L, "Flight Ticket Deposit", 150.00, LocalDate.parse("2027-11-25")),
+        ),
+        5L to mutableListOf(
+            Expense(7L, 5L, "Flight Ticket Deposit", 100.00, LocalDate.parse("2027-05-20")),
+            Expense(8L, 5L, "Hotel Reservation", 120.00, LocalDate.parse("2027-05-22"))
         )
+
     )
     private val packingItemsByTripId = mutableMapOf<Long, MutableList<PackingItem>>(
         1L to mutableListOf(
