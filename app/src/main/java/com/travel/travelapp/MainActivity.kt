@@ -19,14 +19,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.travel.travelapp.screen.auth.AuthViewModel
 import com.travel.travelapp.screen.auth.LoginScreen
 import com.travel.travelapp.screen.auth.RegisterScreen
@@ -108,10 +113,36 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        composable("trips/{tripId}") {
+                        composable(
+                            route = "trips/{tripId}",
+                            arguments = listOf(navArgument("tripId") { type = NavType.LongType })
+                        ) {
                             TripDetailsScreen(
                                 viewModel = hiltViewModel()
                             )
+                        }
+
+                        composable("add_trip") {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                            ) {
+                                Text("Add Trip Screen (Placeholder)", style = MaterialTheme.typography.titleLarge)
+                                androidx.compose.material3.Button(onClick = { navController.popBackStack() }) {
+                                    Text("Back")
+                                }
+                            }
+                        }
+
+                        composable("profile") {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                            ) {
+                                Text("Profile Screen (Placeholder)", style = MaterialTheme.typography.titleLarge)
+                            }
                         }
                     }
                 }

@@ -36,7 +36,14 @@ class TripDetailsViewModel @Inject constructor(
     private val tripRepository: TravelRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    private val id: Long = checkNotNull(savedStateHandle["tripId"])
+    private val id: Long = run {
+        when (val raw = savedStateHandle.get<Any>("tripId")) {
+            is Long -> raw
+            is Int -> raw.toLong()
+            is String -> raw.toLongOrNull() ?: 1L
+            else -> raw?.toString()?.toLongOrNull() ?: 1L
+        }
+    }
     private val _uiState = MutableStateFlow(TripDetailsUiState())
     val uiState = _uiState.asStateFlow()
 
