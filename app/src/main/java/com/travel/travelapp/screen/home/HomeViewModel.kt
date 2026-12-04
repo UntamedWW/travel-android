@@ -2,6 +2,7 @@ package com.travel.travelapp.screen.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.travel.travelapp.domain.model.ItineraryItem
 import com.travel.travelapp.domain.model.Trip
 import com.travel.travelapp.domain.repository.TravelRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,8 +17,8 @@ import javax.inject.Inject
 data class HomeUiState(
     val isLoading: Boolean = false,
     val nearestTrips: List<Trip> = emptyList(),
-    val error: String? = null,
-    val daysUntilTrip: Int? = null
+    val nearestItinerary: List<ItineraryItem> = emptyList(),
+    val error: String? = null
 )
 
 @HiltViewModel
@@ -34,6 +35,7 @@ class HomeViewModel @Inject constructor(
     private fun loadNearestTrip() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+
             tripRepository.getTrips()
                 .onSuccess { trips ->
                     val today = LocalDate.now()
@@ -41,16 +43,19 @@ class HomeViewModel @Inject constructor(
                         .filter { !it.endDate.isBefore(today) }
                         .sortedBy { it.startDate }
                         .take(3)
-                    
-                    // Рахуємо дні для найближчої поїздки
-                    val days = upcoming.firstOrNull()?.let {
-                        daysUntilTrip(it.startDate)
+
+                    var upcomingItineraries: List<ItineraryItem> = emptyList()
+                    val firstTrip = upcoming.firstOrNull()
+                    if(firstTrip != null) {
+                        tripRepository.getItineraryList(firstTrip.id).onSuccess { list ->
+                            upcomingItineraries = list.take(2)
+                        }
                     }
 
                     _uiState.update { it.copy(
                         isLoading = false,
                         nearestTrips = upcoming,
-                        daysUntilTrip = days
+                        nearestItinerary = upcomingItineraries
                     ) }
                 }
                 .onFailure { exception ->

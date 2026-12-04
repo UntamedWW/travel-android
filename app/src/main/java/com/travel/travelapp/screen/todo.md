@@ -1,24 +1,15 @@
 # Project Status & Tasks
 
-Main focus:
-- change Budget to Expense (front and back), 
-- add plannedBudget as property of Trip
+Current Sprint
+Stabilize Domain Models (Trip, Expense, ItineraryItem, PackingItem).
+Complete UI & ViewModels ( HomeScreen,  TripDetailsScreen) using existing repositories/stubs.
+Finalize API Contracts
 
-## Today's Focus
-- [ ] **Repository Layer Implementation**
-    - [ ] Create `AuthRepository` (Handle login/register logic & token saving).
-    - [ ] Create `TravelRepository` (Manage Trips, Budget, and Itinerary data).
-- [ ] **Business Logic (ViewModels)**
-    - [ ] Implement `AuthViewModel` (State management for Login/Register).
-    - [ ] Implement `HomeViewModel` (Fetching the next trip and progress for Dashboard).
-- [ ] **UI & Navigation Foundation**
-    - [ ] Set up `NavHost` and define routes (Auth, Home, TripDetails).
-    - [ ] Create reusable UI components (Custom Buttons, Cards, Progress Bars).
-- [ ] **Feature Implementation**
-    - [ ] Build functional Login and Registration screens.
-    - [ ] Build Home Screen UI with real data integration.
-- [ ] **Maintenance**
-    - [ ] Remove legacy `*Dto.kt` files to clean up the data layer.
+Next Sprint
+Add Room DB & Entities + Create DAOs and Entities (TripEntity, ExpenseEntity, etc.) with LocalDate TypeConverters.
+Upgrade repositories to implement an Offline-First / Single Source of Truth pattern (Local Room DB + Remote ApiService).
+Offline-First Caching  
+Network-Local Sync
 
 ## Screen Structure
 ├── auth (Login/Register)

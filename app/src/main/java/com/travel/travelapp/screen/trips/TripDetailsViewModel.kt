@@ -51,7 +51,6 @@ class TripDetailsViewModel @Inject constructor(
         loadTripGeneralInfo()
     }
 
-
     fun loadTripGeneralInfo() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -245,7 +244,6 @@ class TripDetailsViewModel @Inject constructor(
     }
 
 
-
     fun togglePackingItem(item: PackingItem) {
         viewModelScope.launch {
             val updatedItem = item.copy(packed = !item.packed)
@@ -263,8 +261,5 @@ class TripDetailsViewModel @Inject constructor(
                 }
             }
         }
-
-
     }
 }
-

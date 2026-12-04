@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,11 +60,12 @@ class MainActivity : ComponentActivity() {
                             BottomNavigationBar(navController = navController)
                         } }
                 ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = if (uiState.isLoggedIn) "home" else "login",
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
+                    key(uiState.isLoggedIn) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = if (uiState.isLoggedIn) "home" else "login",
+                            modifier = Modifier.padding(innerPadding)
+                        ) {
                         composable("login") {
                             LoginScreen(
                                 onNavigateToRegister = { navController.navigate("register") },
@@ -122,18 +124,22 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        composable("add_trip") {
-                            Column(
-                                modifier = Modifier.fillMaxSize().padding(16.dp),
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-                            ) {
-                                Text("Add Trip Screen (Placeholder)", style = MaterialTheme.typography.titleLarge)
-                                androidx.compose.material3.Button(onClick = { navController.popBackStack() }) {
-                                    Text("Back")
-                                }
+//                        composable("add_trip") {
+//                            Column(
+//                                modifier = Modifier.fillMaxSize().padding(16.dp),
+//                                verticalArrangement = Arrangement.Center,
+//                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+//                            ) {
+//                                Text("Add Trip", style = MaterialTheme.typography.titleLarge)
+//                                androidx.compose.material3.Button(onClick = { navController.popBackStack() }) {
+//                                    Text("Back")
+//                                }
+//                            }
+//                        }
+
+                            composable("add_trip") {
+
                             }
-                        }
 
                         composable("profile") {
                             Column(
@@ -145,6 +151,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                  }
                 }
             }
         }
@@ -172,7 +179,9 @@ fun BottomNavigationBar(navController: androidx.navigation.NavHostController) {
                 selected = currentRoute == route,
                 onClick = {
                     navController.navigate(route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
                         launchSingleTop = true
                         restoreState = true
                     }

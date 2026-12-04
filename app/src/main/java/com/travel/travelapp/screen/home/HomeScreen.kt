@@ -3,15 +3,22 @@ package com.travel.travelapp.screen.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,11 +33,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.travel.travelapp.domain.model.ItineraryItem
 import com.travel.travelapp.domain.model.Trip
 import com.travel.travelapp.screen.trips.TripItem
 import com.travel.travelapp.ui.theme.TravelAppTheme
@@ -95,15 +104,21 @@ fun HomeScreenContent(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 16.dp)
+                            .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Top
                     ) {
+
                         Text(
                             text = "Your upcoming adventures",
                             style = MaterialTheme.typography.headlineSmall,
                             modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
                         )
+
+                        UpcomingItineraryWidget(uiState.nearestItinerary)
+
+                        Spacer(modifier = Modifier.height(16.dp))
 
                         uiState.nearestTrips.forEach { trip ->
                             val today = LocalDate.now()
@@ -119,8 +134,8 @@ fun HomeScreenContent(
                                 trip = trip,
                                 statusText = status,
                                 onClick = { onNavigateToTripDetails(trip.id) },
-                                onDocumentsClick = { /*TODO*/ },
-                                onPackingListClick = { /*TODO*/ }
+                                onDocumentsClick = { onNavigateToTripDetails(trip.id) },
+                                onPackingListClick = { onNavigateToTripDetails(trip.id) }
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
@@ -169,6 +184,58 @@ fun HomeScreenContent(
     }
 }
 
+@Composable
+fun UpcomingItineraryWidget(
+    itineraryItems: List<ItineraryItem>,
+    modifier: Modifier = Modifier
+) {
+    if(itineraryItems.isEmpty()) return
+
+    Column(modifier = modifier.fillMaxWidth()) {
+
+        Text(
+            text = "Upcoming Itinerary",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+
+        itineraryItems.forEach { item ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DateRange,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = item.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "${item.startDateTime} ${item.exactTime ?: ""}".trim(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true, name = "With Trips")
 @Composable
 fun HomeScreenPreview() {
@@ -176,6 +243,25 @@ fun HomeScreenPreview() {
         HomeScreenContent(
             uiState = HomeUiState(
                 isLoading = false,
+                nearestItinerary = listOf(
+                    ItineraryItem(
+                        id = 1L,
+                        name = "Flight to New York",
+                        startDateTime = "2026-11-02",
+                        exactTime = "10:00 AM",
+                        location = "CDG Airport",
+                        description = "Air France Terminal 2E"
+                    ),
+                    ItineraryItem(
+                        id = 2L,
+                        name = "Hotel Check-in",
+                        startDateTime = "2026-11-03",
+                        exactTime = "03:00 PM",
+                        location = "Paris, France",
+                        description = "Le Grand Hotel Paris"
+                    )
+
+                ),
                 nearestTrips = listOf(
                     Trip(
                         id = 2,

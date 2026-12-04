@@ -9,6 +9,7 @@ import javax.inject.Singleton
 class ItineraryRepositoryImpl @Inject constructor(
     private val apiService: ApiService
 ) : ItineraryRepository {
+
     // TODO: Implement getItemsByTrip(tripId: Long) using apiService.getItemsByTrip(tripId)
     // TODO: Implement createItem(item: ItineraryItemRequest)
     // TODO: Implement updateItem(id: Long, item: ItineraryItemRequest)
